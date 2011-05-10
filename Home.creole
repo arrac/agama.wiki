@@ -35,6 +35,7 @@ require 'agama/adapters/tokyocabinet'
 
 graph = Agama.new(:path => "path/to/the/datastore"
                   :db   => Agama::Adapters::TC.new)
+graph.open
 }}}
 
 **Nodes:** A node in the graph is composed of two compulsory values //type// and //name// (strings) and zero or more other values (any ruby object). If the graph is homogenous and if the type of a node does not make much sense then it can be ignored and internally it will be set to '_' indicating undefined type.
@@ -66,8 +67,6 @@ node_3 = graph.set_node(:name => 'k',
 To add an undirected edge:
 
 {{{
-#!ruby
-
 edge_1 = graph.set_edge(:from => node_1,      #Compulsory properties (from and to) 
                         :to => node_3,        #Order of from and to does not matter for undirected edges
                         :type => 'line',      #Defaults to '_'
@@ -78,8 +77,6 @@ edge_1 = graph.set_edge(:from => node_1,      #Compulsory properties (from and t
 We set the directed property to //true// for directed edges.
 
 {{{
-#!ruby
-
 edge_2 = graph.set_edge(:from => node_2,
                         :to => node_1,
                         :type => 'dotted',
@@ -92,8 +89,6 @@ Note: If we add an edge of a particular type as directed once and as undirected 
 After adding all the nodes and edges of our graph in a similar fashion we close the graph.
 
 {{{
-#!ruby
-
 graph.close
 }}}
 === Querying Data ===
@@ -101,11 +96,13 @@ graph.close
 We first start by creating an Agama object to open our datastore.
 
 {{{
-#!ruby
-
+require 'rubygems'
 require 'agama'
+require 'agama/adapters/tokyocabinet'
 
-graph = Agama.new("path/to/the/datastore")
+graph = Agama.new(:path => "path/to/the/datastore"
+                  :db   => Agama::Adapters::TC.new)
+graph.open
 }}}
 
 Let us fetch a couple of nodes -- //i// and //e// -- from our sample graph.
@@ -113,8 +110,6 @@ Let us fetch a couple of nodes -- //i// and //e// -- from our sample graph.
 {{http://dl.dropbox.com/u/131161/agama/sample1.png}}
 
 {{{
-#!ruby
-
 node_1 = graph.get_node(:name => 'i', 
                         :type => 'triangle')
 puts node_1[:importance]  #Should print 8
@@ -129,8 +124,6 @@ Now to fetch the edge between these two nodes.
 {{http://dl.dropbox.com/u/131161/agama/sample2.png}}
 
 {{{
-#!ruby
-
 edge = graph.get_edge(:from => node_1, 
                       :to => node_2, 
                       :type => 'line')
@@ -142,8 +135,6 @@ puts edge[:weight]  #Should print 6
 {{http://dl.dropbox.com/u/131161/agama/sample3.png}}
 
 {{{
-#!ruby
-
 graph.neighbours(node_1).each do |edge|
   p edge  #Should print the entire structure of the edge
 end
@@ -156,8 +147,6 @@ Filter by edge type:
 {{http://dl.dropbox.com/u/131161/agama/sample4.png}}
 
 {{{
-#!ruby
-
 graph.neighbours(node_1).along('dotted').each do |edge|
   p edge
 end
@@ -168,8 +157,6 @@ Filter by edge type + direction of the edge:
 {{http://dl.dropbox.com/u/131161/agama/sample5.png}}
 
 {{{
-#!ruby
-
 graph.neighbours(node_1).along('dotted').outgoing.each do |edge|
   p edge
 end
@@ -180,8 +167,6 @@ Filter by edge type + direction of the edge + the node type of the neighbour:
 {{http://dl.dropbox.com/u/131161/agama/sample6.png}}
 
 {{{
-#!ruby
-
 graph.neighbours(node_1).along('dotted').outgoing.of_type('circle').each do |edge|
   p edge
 end
@@ -190,12 +175,10 @@ end
 Just make sure the graph is closed before the end of the program.
 
 {{{
-#!ruby
-
 graph.close
 }}}
 
-=== Architecture ===
+== Architecture ==
 
 === Node Structure ===
 
@@ -212,3 +195,7 @@ The edges of the graph are stored on the disk in a B+ tree store (currently Toky
 Every edge in the graph can again be thought of as a collection of properties. The key of the //from// node, the key of the //to// node, the //edge type// property (which defaults to "_" if not mentioned) and the //direction// property together constitute the key of an edge in the order shown above. These properties are delimited and converted to a string, which is used as the key for placing the edge in the store. The rest of the properties constitute the value.
 
 Every edge is added in two directions. For example, if there is an undirected edge between node //a// and node //b// then an edge from //a// to //b// with direction "N" (u**N**directed) is added and an edge from //b// to //a// with direction "N" is added. Similarly, if there is a directed edge from node //a// to node //b// then an edge from //a// to //b// with direction "O" (**O**utgoing) is added and an edge from //b// to //a// with direction "I" (**I**ncoming) is added.
+
+==To Do==
+* More Adapters: Kyoto Cabinet, Berkeley Db, Tokyo Tyrant.
+* Value is currently serialized using Ruby Marshal Class. This could be changed to JSON to make the data storage independent of the language.
