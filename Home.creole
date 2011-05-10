@@ -13,12 +13,10 @@ $ sudo apt-get install libtokyocabinet8 libtokyocabinet-ruby1.8
 
 Once Tokyo Cabinet is installed, install the gem
 {{{
-#!bash
-
 $ gem install agama
 }}}
 
-Note: Agama is tested only on Linux. 
+Note: Agama is currently tested only on Linux. 
 
 == A Simple Example ==
 
@@ -31,11 +29,12 @@ In the above graph, there are three types of nodes viz., //triangle//, //square/
 To insert a graph into Agama, we create a new graph and insert nodes and edges. Before inserting an edge both its adjacent nodes must be present in the graph.
 
 {{{
-#!ruby
+require 'rubygems'
+require 'agama'
+require 'agama/adapters/tokyocabinet'
 
-require 'Agama'
-
-graph = Agama.new("path/to/the/datastore")
+graph = Agama.new(:path => "path/to/the/datastore"
+                  :db   => Agama::Adapters::TC.new)
 }}}
 
 **Nodes:** A node in the graph is composed of two compulsory values //type// and //name// (strings) and zero or more other values (any ruby object). If the graph is homogenous and if the type of a node does not make much sense then it can be ignored and internally it will be set to '_' indicating undefined type.
@@ -43,8 +42,6 @@ graph = Agama.new("path/to/the/datastore")
 So to insert a node:
 
 {{{
-#!ruby
-
 node_1 = graph.set_node(:name => 'a',          #Compulsory property
                         :type => 'triangle',   #Compulsory property, defaults to '_'  
                         :importance => 1)      #User defined property
@@ -58,8 +55,6 @@ Note: A node is uniquely identified by its name + type. So it is valid to have t
 
 So let us add two other nodes before we add edges.
 {{{
-#!ruby
-
 node_2 = graph.set_node(:name => 'b',
                         :type => 'square',
                         :importance => 6)
