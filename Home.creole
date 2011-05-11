@@ -34,7 +34,7 @@ require 'agama'
 require 'agama/adapters/tokyocabinet'
 
 graph = Agama::Graph.new(:path => "path/to/the/datastore"
-                  :db   => Agama::Adapters::TC.new)
+                         :db   => Agama::Adapters::TC.new)
 graph.open
 }}}
 
@@ -101,7 +101,7 @@ require 'agama'
 require 'agama/adapters/tokyocabinet'
 
 graph = Agama::Graph.new(:path => "path/to/the/datastore"
-                  :db   => Agama::Adapters::TC.new)
+                         :db   => Agama::Adapters::TC.new)
 graph.open
 }}}
 
