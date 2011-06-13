@@ -1,4 +1,4 @@
-== Agama: A Graph Store for Ruby ==
+== Introduction ==
 
 Storing large graphs on disk is cumbersome process and difficult to manage. Modelling them as tables on a relational database requires a constant schema translation as nodes and edges are not the first class entities. Agama tries to provide a simple and intuitive way to store large graphs onto disks. Agama uses a key-value store like Tokyo Cabinet to serialize graphs internally.
 
