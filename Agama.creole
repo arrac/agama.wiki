@@ -11,6 +11,19 @@ Ubuntu users can install Tokyo Cabinet through apt-get.
 $ sudo apt-get install libtokyocabinet8 libtokyocabinet-ruby1.8
 }}}
 
+If above command does not work, please follow the steps below to install tykyocabnet.
+
+1) open:  http://fallabs.com/tokyocabinet/rubypkg/
+2) download latest package of tykyocabinet for ruby.
+3) Extract tar.gz folder.
+4) From terminal reach to the extracted folder with cd command.
+5) type in terminal: ruby extconf.rb
+                     make
+                     su
+                     make install
+
+Tokyocabinet is installed .
+
 Once Tokyo Cabinet is installed, install the gem
 {{{
 $ gem install agama
